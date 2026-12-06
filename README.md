@@ -23,6 +23,12 @@ In the NXT editor, open `src/nxt_photos/graphs/PhotoTools.nxt` and execute **Pho
 
 Results go into **Photo Output** under the source by default. Intermediate outputs live in `converted`, `denoised`, and `upscaled`. Source files stay in place. Existing outputs are skipped, and existing intermediate results at the same path are reused. If the denoise output folder cannot be created, the workflow tries a separate `_denoise` copy beside the source and reports where it saved it. Existing copies are preserved. Choose a fresh output folder to compare different denoise settings. Sorted copies with identical destination names are logged as skips.
 
+## Windows output folder permissions
+
+The Python executable running NXT needs write permission for the output folder. On Windows, NXT Photo Tools can find your images and still report `[WinError 2]` when it tries to create `Photo Output` under `Pictures`. A blocked Python write can cause this even when the source path exists.
+
+Choose an **Output folder** that Python can write to and run the batch again. If you use Controlled folder access, check **Windows Security → Virus & threat protection → Protection history** for a blocked `python.exe` entry at the time of the run. The `_denoise` fallback also needs write access to the source folder.
+
 ## If the widget does not open
 
 Launch NXT with `nxt ui` from the activated environment above, so the editor and the installed photo tools use the same Python. Open `PhotoTools.nxt`, select **PhotoTools_GUI**, and execute that node. If it still does not open, check NXT’s **Show Log** for the traceback. Run `nxt-photos` from the same Command Prompt to check the widget independently.
