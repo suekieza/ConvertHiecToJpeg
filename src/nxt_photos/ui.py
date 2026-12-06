@@ -145,8 +145,11 @@ class Window(Qt.QWidget):
     @QtCore.Slot(dict)
     def show_results(self, report):
         counts = " · ".join(f"{key.title()} {report[key]}" for key in
-                            ("found", "converted", "denoised", "upscaled", "organized", "skipped", "errors"))
-        self.log.setPlainText("\n".join([counts, f"Output folder: {report['output']}", *report["messages"]]))
+                            ("converted", "denoised", "upscaled", "organized", "skipped", "errors"))
+        scan = f"Media files found: {report['found']} ({report['in_subfolders']} in subfolders)"
+        if report["denoise_candidates"] is not None:
+            scan += f" · Eligible for denoise: {report['denoise_candidates']}"
+        self.log.setPlainText("\n".join([scan, counts, f"Output folder: {report['output']}", *report["messages"]]))
 
     @QtCore.Slot()
     def finish_batch(self):

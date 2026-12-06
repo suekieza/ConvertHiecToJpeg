@@ -86,3 +86,21 @@ class WorkflowTest(unittest.TestCase):
             self.assertEqual(fallback.read_bytes(), cleaned)
             self.assertEqual(photo.read_bytes(), original)
             self.assertFalse((source / "Photo Output").exists())
+
+
+    def test_report_distinguishes_scanned_media_from_denoise_candidates(self):
+        with TemporaryDirectory() as folder:
+            source = Path(folder)
+            image = Image.new("RGB", (24, 24), "purple")
+            image.save(source / "camera.jpg")
+            image.save(source / "camera_denoise.jpg")
+            nested = source / "nested"
+            nested.mkdir()
+            (nested / "camera.heic").touch()
+
+            report = run(source=source, recursive=True, convert=False, denoise=True)
+
+            self.assertEqual(report["found"], 3)
+            self.assertEqual(report["in_subfolders"], 1)
+            self.assertEqual(report["denoise_candidates"], 1)
+            self.assertEqual(report["denoised"], 1)

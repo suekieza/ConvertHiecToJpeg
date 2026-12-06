@@ -54,7 +54,7 @@ class Batch:
                             if path.suffix.lower() in images.JPEG}
         self.heif_stems = Counter(str(path.with_suffix("")).casefold() for path in sources
                                   if path.suffix.lower() in images.HEIF)
-        self.counts = Counter(found=len(sources))
+        self.counts = Counter(found=len(sources), in_subfolders=sum(path.parent != self.source for path in sources))
         self.messages = []
 
     def apply(self, photo, destination, action, operation, reuse=False, fallback=None):
@@ -107,6 +107,7 @@ class Batch:
             current = photo.current
             if current.suffix.lower() not in images.JPEG | {".png"} or current.stem.lower().endswith(("_denoise", "_denoised")):
                 continue
+            self.counts["denoise_candidates"] += 1
             relative = photo.source.relative_to(self.source)
             destination = self.output / "denoised" / relative.parent / f"{current.stem}_denoised{current.suffix.lower()}"
             fallback = photo.source.with_name(f"{current.stem}_denoise{current.suffix.lower()}")
@@ -155,6 +156,8 @@ class Batch:
         return {
             "output": str(self.output),
             **{key: self.counts[key] for key in ("found", "converted", "denoised", "upscaled", "organized", "skipped", "errors")},
+            "in_subfolders": self.counts["in_subfolders"],
+            "denoise_candidates": self.counts["denoise_candidates"] if self.denoise_enabled else None,
             "messages": self.messages,
         }
 
