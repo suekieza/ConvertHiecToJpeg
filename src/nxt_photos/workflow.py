@@ -57,11 +57,20 @@ class Batch:
         self.counts = Counter(found=len(sources))
         self.messages = []
 
-    def apply(self, photo, destination, action, operation, reuse=False):
+    def apply(self, photo, destination, action, operation, reuse=False, fallback=None):
         try:
             if destination.exists() or destination.is_symlink():
                 raise FileExistsError(destination)
-            operation(photo.current, destination)
+            try:
+                operation(photo.current, destination)
+            except images.OutputDirectoryError as error:
+                if fallback is None:
+                    raise
+                self.messages.append(f"{error}. Trying {fallback}")
+                destination = fallback
+                if destination.exists() or destination.is_symlink():
+                    raise FileExistsError(destination)
+                operation(photo.current, destination)
         except FileExistsError:
             self.counts["skipped"] += 1
             self.messages.append(f"Already exists: {destination}")
@@ -73,6 +82,8 @@ class Batch:
         else:
             self.counts[action] += 1
             photo.current = destination
+            if destination == fallback:
+                self.messages.append(f"Saved beside source: {destination}")
 
     def convert_heif(self):
         if not self.convert_enabled:
@@ -94,12 +105,14 @@ class Batch:
             return
         for photo in self.photos:
             current = photo.current
-            if current.suffix.lower() not in images.JPEG | {".png"} or current.stem.lower().endswith("_denoised"):
+            if current.suffix.lower() not in images.JPEG | {".png"} or current.stem.lower().endswith(("_denoise", "_denoised")):
                 continue
             relative = photo.source.relative_to(self.source)
             destination = self.output / "denoised" / relative.parent / f"{current.stem}_denoised{current.suffix.lower()}"
+            fallback = photo.source.with_name(f"{current.stem}_denoise{current.suffix.lower()}")
             self.apply(photo, destination, "denoised",
-                       lambda src, dst: images.denoise(src, dst, self.luminance, self.color), reuse=True)
+                       lambda src, dst: images.denoise(src, dst, self.luminance, self.color),
+                       reuse=True, fallback=fallback)
 
     def upscale(self):
         if not self.upscale_enabled:

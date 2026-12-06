@@ -6,7 +6,7 @@ from pathlib import Path
 import os
 import shutil
 import subprocess
-from tempfile import TemporaryDirectory
+from tempfile import NamedTemporaryFile, TemporaryDirectory
 
 from PIL import Image, ImageOps
 from pillow_heif import register_heif_opener
@@ -18,12 +18,16 @@ JPEG = {".jpg", ".jpeg"}
 PHOTOS = HEIF | JPEG | {".png"}
 
 
+class OutputDirectoryError(OSError):
+    """The requested output directory could not be prepared."""
+
+
 def ensure_directory(directory):
     """Create missing directories from the nearest existing parent downward."""
     missing = []
     while not directory.is_dir():
         if directory.exists() or directory.is_symlink() or directory == directory.parent:
-            raise NotADirectoryError(f"Output directory is unavailable: {directory}")
+            raise OutputDirectoryError(f"Output directory is unavailable: {directory}")
         missing.append(directory)
         directory = directory.parent
 
@@ -31,20 +35,25 @@ def ensure_directory(directory):
         try:
             path.mkdir(exist_ok=True)
         except OSError as error:
-            raise OSError(f"Could not create output folder {path}: {error}") from error
+            raise OutputDirectoryError(f"Could not create output folder {path}: {error}") from error
 
 
 @contextmanager
 def new_output(destination):
     """Publish only complete files, without replacing an existing destination."""
     ensure_directory(destination.parent)
-    with TemporaryDirectory(prefix=".nxt-photos-", dir=destination.parent) as temp:
-        staged = Path(temp) / destination.name
+    # Stage in the destination directory without requiring another mkdir.
+    with NamedTemporaryFile(prefix=".nxt-photos-", suffix=destination.suffix,
+                            dir=destination.parent, delete=False) as temp:
+        staged = Path(temp.name)
+    try:
         yield staged
         if os.name == "nt":
             staged.rename(destination)
         else:
             os.link(staged, destination)
+    finally:
+        staged.unlink(missing_ok=True)
 
 
 def metadata(image):

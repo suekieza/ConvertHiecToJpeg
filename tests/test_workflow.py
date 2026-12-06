@@ -65,3 +65,24 @@ class WorkflowTest(unittest.TestCase):
             self.assertEqual(report["denoised"], 1)
             self.assertTrue((source / "Photo Output" / "denoised" / "camera_denoised.jpg").is_file())
             self.assertTrue(photo.is_file())
+
+    def test_denoise_falls_back_without_creating_a_folder_or_overwriting(self):
+        with TemporaryDirectory() as folder:
+            source = Path(folder)
+            photo = source / "camera.jpg"
+            Image.new("RGB", (32, 24), "purple").save(photo)
+            original = photo.read_bytes()
+
+            with patch.object(Path, "mkdir", side_effect=PermissionError("Directory blocked")):
+                first = run(source=source, convert=False, denoise=True)
+                fallback = source / "camera_denoise.jpg"
+                cleaned = fallback.read_bytes()
+                second = run(source=source, convert=False, denoise=True)
+
+            self.assertEqual(first["denoised"], 1, first["messages"])
+            self.assertIn(f"Saved beside source: {fallback}", first["messages"])
+            self.assertEqual(second["denoised"], 0, second["messages"])
+            self.assertEqual(second["skipped"], 1)
+            self.assertEqual(fallback.read_bytes(), cleaned)
+            self.assertEqual(photo.read_bytes(), original)
+            self.assertFalse((source / "Photo Output").exists())

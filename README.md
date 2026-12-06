@@ -21,7 +21,7 @@ In the NXT editor, open `src/nxt_photos/graphs/PhotoTools.nxt` and execute **Pho
 4. Optionally upscale 4×. Install Real-ESRGAN NCNN Vulkan separately, keep its `models` directory next to the executable, and select the executable in the widget. Upscaled files are PNGs.
 5. Enable organizing to copy the latest successful version of each image into `Year/Month/jpegs` or `Year/Month/pngs`. **Add day folders** inserts the day before the media folder, for example `2026/October/21/jpegs`. Images without an EXIF capture date are listed as skipped. Optional MP4 sorting uses embedded creation time via `ffprobe` when available, with last-modified time as a fallback.
 
-Results go into **Photo Output** under the source by default. Intermediate outputs live in `converted`, `denoised`, and `upscaled`. Source files stay in place. Existing outputs are skipped, and existing intermediate results at the same path are reused. Choose a fresh output folder to compare different denoise settings. Sorted copies with identical destination names are logged as skips.
+Results go into **Photo Output** under the source by default. Intermediate outputs live in `converted`, `denoised`, and `upscaled`. Source files stay in place. Existing outputs are skipped, and existing intermediate results at the same path are reused. If the denoise output folder cannot be created, the workflow tries a separate `_denoise` copy beside the source and reports where it saved it. Existing copies are preserved. Choose a fresh output folder to compare different denoise settings. Sorted copies with identical destination names are logged as skips.
 
 ## If the widget does not open
 
