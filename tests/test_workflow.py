@@ -1,6 +1,7 @@
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from PIL import Image
 from pillow_heif import register_heif_opener
@@ -43,3 +44,24 @@ class WorkflowTest(unittest.TestCase):
             self.assertEqual((rerun["converted"], rerun["denoised"], rerun["organized"]), (0, 0, 0))
             self.assertEqual(jpeg.read_bytes(), snapshot)
             self.assertTrue(all(p.is_file() for p in (heic, png, bad)))
+
+
+    def test_first_denoise_creates_output_parents_before_subfolders(self):
+        with TemporaryDirectory() as folder:
+            source = Path(folder)
+            photo = source / "camera.jpg"
+            Image.new("RGB", (32, 24), "purple").save(photo)
+            mkdir = Path.mkdir
+
+            def mkdir_with_existing_parent(path, *args, **kwargs):
+                if not path.parent.is_dir():
+                    raise FileNotFoundError(f"Parent must exist before mkdir: {path.parent}")
+                return mkdir(path, *args, **kwargs)
+
+            with patch.object(Path, "mkdir", mkdir_with_existing_parent):
+                report = run(source=source, convert=False, denoise=True)
+
+            self.assertEqual(report["errors"], 0, report["messages"])
+            self.assertEqual(report["denoised"], 1)
+            self.assertTrue((source / "Photo Output" / "denoised" / "camera_denoised.jpg").is_file())
+            self.assertTrue(photo.is_file())

@@ -18,10 +18,26 @@ JPEG = {".jpg", ".jpeg"}
 PHOTOS = HEIF | JPEG | {".png"}
 
 
+def ensure_directory(directory):
+    """Create missing directories from the nearest existing parent downward."""
+    missing = []
+    while not directory.is_dir():
+        if directory.exists() or directory.is_symlink() or directory == directory.parent:
+            raise NotADirectoryError(f"Output directory is unavailable: {directory}")
+        missing.append(directory)
+        directory = directory.parent
+
+    for path in reversed(missing):
+        try:
+            path.mkdir(exist_ok=True)
+        except OSError as error:
+            raise OSError(f"Could not create output folder {path}: {error}") from error
+
+
 @contextmanager
 def new_output(destination):
     """Publish only complete files, without replacing an existing destination."""
-    destination.parent.mkdir(parents=True, exist_ok=True)
+    ensure_directory(destination.parent)
     with TemporaryDirectory(prefix=".nxt-photos-", dir=destination.parent) as temp:
         staged = Path(temp) / destination.name
         yield staged
