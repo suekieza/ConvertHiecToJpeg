@@ -1,0 +1,103 @@
+{
+    "version": "1.17",
+    "alias": "ProcessPhotos",
+    "color": "#148c78",
+    "nodes": {
+        "/": {
+            "child_order": [
+                "ProcessPhotos"
+            ]
+        },
+        "/ProcessPhotos": {
+            "start_point": true,
+            "child_order": [
+                "ScanFolder",
+                "ConvertHEIC",
+                "Denoise",
+                "Upscale",
+                "Organize",
+                "Report"
+            ],
+            "attrs": {
+                "source": {
+                    "value": ""
+                },
+                "output": {
+                    "value": ""
+                },
+                "recursive": {
+                    "value": "False"
+                },
+                "convert": {
+                    "value": "True"
+                },
+                "denoise": {
+                    "value": "False"
+                },
+                "organize": {
+                    "value": "False"
+                },
+                "by_day": {
+                    "value": "False"
+                },
+                "include_videos": {
+                    "value": "False"
+                },
+                "upscale": {
+                    "value": "False"
+                },
+                "upscaler": {
+                    "value": ""
+                },
+                "luminance": {
+                    "value": "4"
+                },
+                "color": {
+                    "value": "6"
+                }
+            }
+        },
+        "/ProcessPhotos/ScanFolder": {
+            "code": [
+                "from nxt_photos.workflow import Batch",
+                "STAGE.batch = Batch(self.source, self.output, self.recursive, self.convert, self.denoise,",
+                "                    self.organize, self.by_day, self.include_videos, self.upscale,",
+                "                    self.upscaler, self.luminance, self.color)"
+            ]
+        },
+        "/ProcessPhotos/ConvertHEIC": {
+            "code": [
+                "STAGE.batch.convert_heif()"
+            ]
+        },
+        "/ProcessPhotos/Denoise": {
+            "code": [
+                "STAGE.batch.denoise()"
+            ]
+        },
+        "/ProcessPhotos/Upscale": {
+            "code": [
+                "STAGE.batch.upscale()"
+            ]
+        },
+        "/ProcessPhotos/Organize": {
+            "code": [
+                "STAGE.batch.organize()"
+            ]
+        },
+        "/ProcessPhotos/Report": {
+            "code": [
+                "import json",
+                "print(json.dumps(STAGE.batch.report(), indent=2))"
+            ]
+        }
+    },
+    "meta_data": {
+        "positions": {
+            "/ProcessPhotos": [
+                0,
+                0
+            ]
+        }
+    }
+}

@@ -1,0 +1,31 @@
+{
+    "version": "1.17",
+    "alias": "PhotoTools",
+    "color": "#6a9d17",
+    "nodes": {
+        "/": {
+            "child_order": [
+                "PhotoTools_GUI",
+                "ProcessPhotos"
+            ]
+        },
+        "/PhotoTools_GUI": {
+            "start_point": true,
+            "code": [
+                "from nxt_photos.ui import show",
+                "show()"
+            ]
+        }
+    },
+    "references": [
+        "ProcessPhotos.nxt"
+    ],
+    "meta_data": {
+        "positions": {
+            "/PhotoTools_GUI": [
+                360,
+                0
+            ]
+        }
+    }
+}
