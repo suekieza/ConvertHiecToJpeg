@@ -167,17 +167,30 @@ class Window(Qt.QWidget):
 _window = None
 
 
-def show():
+def _show_window():
     global _window
-    app = Qt.QApplication.instance()
-    own_loop = app is None
-    if own_loop:
-        app = Qt.QApplication(sys.argv)
     if _window is None:
         _window = Window()
-    _window.show()
+    if _window.isMinimized():
+        _window.showNormal()
+    else:
+        _window.show()
     _window.raise_()
-    return app.exec() if own_loop else 0
+    _window.activateWindow()
+
+
+def show():
+    app = Qt.QApplication.instance()
+    if app is None:
+        app = Qt.QApplication(sys.argv)
+        _show_window()
+        return app.exec()
+    if QtCore.QThread.currentThread() == app.thread():
+        _show_window()
+    else:
+        # NXT executes nodes on a worker. Widgets belong to the Qt GUI thread.
+        QtCore.QTimer.singleShot(0, app, _show_window)
+    return 0
 
 
 def main():

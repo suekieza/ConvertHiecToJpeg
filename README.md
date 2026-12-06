@@ -23,6 +23,10 @@ In the NXT editor, open `src/nxt_photos/graphs/PhotoTools.nxt` and execute **Pho
 
 Results go into **Photo Output** under the source by default. Intermediate outputs live in `converted`, `denoised`, and `upscaled`. Source files stay in place. Existing outputs are skipped, and existing intermediate results at the same path are reused. Choose a fresh output folder to compare different denoise settings. Sorted copies with identical destination names are logged as skips.
 
+## If the widget does not open
+
+Launch NXT with `nxt ui` from the activated environment above, so the editor and the installed photo tools use the same Python. Open `PhotoTools.nxt`, select **PhotoTools_GUI**, and execute that node. If it still does not open, check NXT’s **Show Log** for the traceback. Run `nxt-photos` from the same Command Prompt to check the widget independently.
+
 ## Run the processing graph
 
 Open the teal **ProcessPhotos** layer to inspect the processing steps. Set the attributes on **ProcessPhotos** and execute the node, or call it from Python:
